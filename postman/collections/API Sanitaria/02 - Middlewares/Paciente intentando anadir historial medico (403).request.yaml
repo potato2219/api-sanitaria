@@ -1,0 +1,29 @@
+$kind: http-request
+name: Paciente intentando añadir historial médico (403)
+method: POST
+url: '{{base_url}}/api/medico/pacientes/{{patient_id}}/historial'
+order: 5000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{patient_token}}'
+body:
+  type: json
+  content: |-
+    {
+        "fecha": "2026-12-01",
+        "diagnostico": "Intento no autorizado",
+        "tratamiento": "Ninguno"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 403 Forbidden al intentar crear historial siendo paciente', function () {
+          pm.response.to.have.status(403);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(false);
+      });

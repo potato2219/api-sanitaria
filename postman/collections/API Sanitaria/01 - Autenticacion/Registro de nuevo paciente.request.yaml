@@ -1,0 +1,44 @@
+$kind: http-request
+name: Registro de nuevo paciente
+method: POST
+url: '{{base_url}}/api/register'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+        "name": "Lucía Fernández Ruiz",
+        "email": "{{random_email}}",
+        "password": "password123",
+        "rol": "paciente",
+        "dni": "{{random_dni}}",
+        "fecha_nacimiento": "1995-08-20",
+        "telefono": "600999888",
+        "peso": 64.5,
+        "altura": 168,
+        "alergias": "Ninguna conocida"
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const unique = Date.now();
+      pm.environment.set('random_email', `paciente_${unique}@salud.es`);
+      pm.environment.set('random_dni', `${String(unique).slice(-8)}Z`);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 201 Created y token generado', function () {
+          pm.response.to.have.status(201);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data.token).to.be.a('string').and.not.empty;
+          pm.expect(body.data.user.rol).to.eql('paciente');
+          pm.environment.set('registered_token', body.data.token);
+          pm.environment.set('registered_patient_id', String(body.data.user.id));
+      });

@@ -1,0 +1,30 @@
+$kind: http-request
+name: Login Paciente (Carlos)
+method: POST
+url: '{{base_url}}/api/login'
+order: 2000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+        "email": "carlos@paciente.es",
+        "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 OK y guarda patient_token', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data.token).to.be.a('string').and.not.empty;
+          pm.expect(body.data.user.rol).to.eql('paciente');
+          pm.environment.set('patient_token', body.data.token);
+          pm.environment.set('patient_id', String(body.data.user.id));
+      });

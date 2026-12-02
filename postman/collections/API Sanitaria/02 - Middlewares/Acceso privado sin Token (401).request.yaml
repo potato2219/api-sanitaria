@@ -1,0 +1,17 @@
+$kind: http-request
+name: Acceso privado sin Token (401)
+method: GET
+url: '{{base_url}}/api/paciente/datos'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 401 cuando falta el token', function () {
+          pm.response.to.have.status(401);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(false);
+      });

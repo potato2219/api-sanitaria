@@ -1,0 +1,27 @@
+$kind: http-request
+name: Login con credenciales inválidas (401)
+method: POST
+url: '{{base_url}}/api/login'
+order: 4000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+        "email": "carlos@paciente.es",
+        "password": "clave_incorrecta"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 401 Unauthorized con success false', function () {
+          pm.response.to.have.status(401);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(false);
+          pm.expect(body.data).to.eql(null);
+      });

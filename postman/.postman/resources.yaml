@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: 0b8a98bd-fb42-48e1-a287-54a75e90bf4f
+
+localResources:
+  collections:
+    - ../collections/API Sanitaria/
+  environments:
+    - ../environments/API Sanitaria - Local.environment.yaml

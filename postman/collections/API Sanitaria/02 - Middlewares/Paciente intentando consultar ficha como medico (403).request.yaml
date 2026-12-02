@@ -1,0 +1,19 @@
+$kind: http-request
+name: Paciente intentando consultar ficha como médico (403)
+method: GET
+url: '{{base_url}}/api/medico/pacientes/{{patient_id}}'
+order: 4000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{patient_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 403 Forbidden para paciente en ruta de médico', function () {
+          pm.response.to.have.status(403);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(false);
+      });

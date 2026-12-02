@@ -1,0 +1,21 @@
+$kind: http-request
+name: Listar pacientes
+method: GET
+url: '{{base_url}}/api/medico/pacientes'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{doctor_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 OK y listado de pacientes', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data).to.be.an('array');
+          pm.expect(body.data.length).to.be.at.least(2);
+      });

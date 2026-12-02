@@ -1,0 +1,21 @@
+$kind: http-request
+name: Consultar ficha e historial completo de un paciente
+method: GET
+url: '{{base_url}}/api/medico/pacientes/{{patient_id}}'
+order: 2000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{doctor_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 OK con ficha médica e historial del paciente', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data.id).to.eql(Number(pm.environment.get('patient_id')));
+          pm.expect(body.data.historial_medico).to.be.an('array');
+      });

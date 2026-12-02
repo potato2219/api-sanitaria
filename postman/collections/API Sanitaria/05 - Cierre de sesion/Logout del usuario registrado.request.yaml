@@ -1,0 +1,19 @@
+$kind: http-request
+name: Logout del usuario registrado
+method: POST
+url: '{{base_url}}/api/logout'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{registered_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 OK al revocar el token', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+      });

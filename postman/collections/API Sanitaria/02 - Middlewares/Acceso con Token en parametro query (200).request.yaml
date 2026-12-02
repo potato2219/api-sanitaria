@@ -1,0 +1,21 @@
+$kind: http-request
+name: Acceso con Token en parámetro query (200)
+method: GET
+url: '{{base_url}}/api/paciente/datos?token={{patient_token}}'
+order: 3000
+headers:
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: token
+    value: '{{patient_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 aceptando token por parámetro query', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data.email).to.eql('carlos@paciente.es');
+      });

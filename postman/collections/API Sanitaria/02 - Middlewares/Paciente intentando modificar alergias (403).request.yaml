@@ -1,0 +1,27 @@
+$kind: http-request
+name: Paciente intentando modificar alergias (403)
+method: PUT
+url: '{{base_url}}/api/medico/pacientes/{{patient_id}}/alergias'
+order: 6000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{patient_token}}'
+body:
+  type: json
+  content: |-
+    {
+        "alergias": "Ninguna"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 403 Forbidden al intentar modificar alergias siendo paciente', function () {
+          pm.response.to.have.status(403);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(false);
+      });

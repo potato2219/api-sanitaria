@@ -1,0 +1,17 @@
+$kind: collection
+name: API Sanitaria - Servicio Público de Salud
+description: Colección completa para probar todos los endpoints de la API de gestión de datos médicos (públicos, paciente, médico, middlewares de token 401 y rol 403) con formato JSON unificado (success, message, data).
+scripts:
+  - type: http:afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('La respuesta tiene formato JSON unificado (success, message, data)', function () {
+          pm.response.to.be.json;
+          const body = pm.response.json();
+          pm.expect(body).to.be.an('object');
+          pm.expect(body).to.have.property('success');
+          pm.expect(body.success).to.be.a('boolean');
+          pm.expect(body).to.have.property('message');
+          pm.expect(body.message).to.be.a('string');
+          pm.expect(body).to.have.property('data');
+      });

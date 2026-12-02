@@ -1,0 +1,28 @@
+$kind: http-request
+name: Modificar alergias del paciente
+method: PUT
+url: '{{base_url}}/api/medico/pacientes/{{patient_id}}/alergias'
+order: 4000
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{doctor_token}}'
+body:
+  type: json
+  content: |-
+    {
+        "alergias": "Penicilina, Polen, Látex"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status 200 OK y alergias actualizadas', function () {
+          pm.response.to.have.status(200);
+          const body = pm.response.json();
+          pm.expect(body.success).to.eql(true);
+          pm.expect(body.data.datos_biometricos.alergias).to.eql('Penicilina, Polen, Látex');
+      });
